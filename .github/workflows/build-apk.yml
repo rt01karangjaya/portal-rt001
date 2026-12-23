@@ -1,0 +1,40 @@
+
+name: Build APK Portal RT 001
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PortalRT001-Android-Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Ekstrak proyek Android
+        run: unzip PortalRT001-Android-Project.zip -d .
+
+      - name: Bangun APK
+        run: gradle -p PortalRT001 assembleDebug
+
+      - name: Simpan hasil APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Portal-RT001-APK
+          path: PortalRT001/app/build/outputs/apk/debug/*.apk
